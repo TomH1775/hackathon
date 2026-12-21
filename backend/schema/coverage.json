@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TomH1775/hackathon/backend/schema/coverage.json",
+  "title": "Coverage",
+  "description": "What one upcoming test likely covers, returned by POST /coverage for a CourseSnapshot and a test (assignment) id. Topics are model output grounded in the course files the extension sent; treat them as a study guide, not a promise.",
+  "type": "object",
+  "required": ["schema_version", "course_id", "test", "generated_at", "model", "based_on", "topics", "files"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "course_id": { "$ref": "#/$defs/id" },
+    "test": {
+      "type": "object",
+      "required": ["id", "name", "due_at", "points_possible", "grade_share_pct"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "due_at": { "type": ["string", "null"], "format": "date-time" },
+        "points_possible": { "type": ["number", "null"] },
+        "group_name": { "type": "string" },
+        "grade_share_pct": { "type": ["number", "null"], "description": "Percent of the final grade this test is worth, from group weights or total points. null if unknown." }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "model": { "type": "string", "description": "Gemini model id that produced the topics." },
+    "based_on": { "enum": ["files", "titles_only"], "description": "titles_only: no file could be read, so topics come from module and assignment titles alone." },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "summary", "importance", "sources"],
+        "properties": {
+          "name": { "type": "string" },
+          "summary": { "type": "string", "description": "One or two sentences on what to know." },
+          "importance": { "enum": ["high", "medium", "low"] },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["file_id", "file_name"],
+              "properties": {
+                "file_id": { "$ref": "#/$defs/id" },
+                "file_name": { "type": "string" },
+                "where": { "type": ["string", "null"], "description": "Slide or page reference, e.g. \"slides 3-5\"." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "Every file planned or sent, and what happened to it.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "kind": { "enum": ["pdf", "pptx", "docx", "text", "other"] },
+          "status": { "enum": ["used", "skipped", "missing"], "description": "missing: planned but the extension did not send it." },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": ["string", "null"], "description": "Model caveats, e.g. what the files did not cover." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9]+$" }
+  }
+}
