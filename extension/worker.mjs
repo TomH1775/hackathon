@@ -7,8 +7,8 @@ function sample(){
   friday.setHours(12)
   const assignment=(name,score,due_at)=>({name,id:name,points_possible:100,submission:{score},due_at})
   const c=analyze({name:'Biology',apply_assignment_group_weights:true},[
-    {name:'Tests',group_weight:65,assignments:[assignment('Cells quiz',76),assignment('Genetics test',null,friday)]},
-    {name:'Homework',group_weight:35,assignments:[assignment('Cells',96),...Array.from({length:9},(_,i)=>assignment('Review '+i,null,friday))]}])
+    {name:'Tests',group_weight:65,assignments:[assignment('Cells quiz',76),assignment('Genetics test',null,friday.toISOString())]},
+    {name:'Homework',group_weight:35,assignments:[assignment('Cells',96),...Array.from({length:9},(_,i)=>assignment('Review '+i,null,friday.toISOString()))]}])
   return [{...c,source:'Sample genetics notes',cards:cards('A recessive trait needs two matching copies to appear in simple inheritance. A genotype is the pair of alleles an organism carries. The observable traits of an organism form its phenotype.')}]
 }
 
@@ -20,7 +20,9 @@ async function sync(){
     const courses=demo?sample():[]
     if(!demo){
 
-      for(const c of await api('courses?enrollment_type=student&enrollment_state=active&per_page=100')){
+      const list=await api('courses?enrollment_type=student&enrollment_state=active&per_page=100')
+      for(const c of list){
+        await store.set({progress:'Checking course '+(courses.length+1)+' of '+list.length})
         const groups=await api('courses/'+c.id+'/assignment_groups?include[]=assignments&include[]=submission&per_page=100')
         const result=analyze(c,groups)
         result.id=c.id
@@ -36,9 +38,9 @@ async function sync(){
 
     latest={demo,courses,time:Date.now(),crunch:crunch(courses),news:updates.join(' · ')||state.news}
 
- await store.set({state:latest,scores:[...now]})
+ await store.set({progress:null,state:latest,scores:[...now]})
  if(!demo&&(updates.length||latest.crunch&&!state.crunch))await chrome.action.setBadgeText({text:'!'})
- }catch{await store.set({state:{error:true}})}
+ }catch{await store.set({progress:null,state:{error:true}})}
 }
 let job=Promise.resolve()
 function run(m={}){
@@ -53,9 +55,14 @@ function run(m={}){
  })
  return job
 }
-chrome.action.onClicked.addListener(()=>{
- chrome.action.setBadgeText({text:''})
- chrome.tabs.create({url:chrome.runtime.getURL('index.html')})
+chrome.action.onClicked.addListener(async tab=>{
+ const target={tabId:tab.id}
+ if(!/^https:\/\/[a-z0-9.-]+\.instructure\.com\//i.test(tab.url||'')){
+   await chrome.action.setTitle({tabId:tab.id,title:'Open Sprig on your Canvas page'})
+   return
+ }
+ await chrome.action.setBadgeText({text:''})
+ await chrome.scripting.executeScript({target,files:['panel.js']})
 })
 chrome.alarms.onAlarm.addListener(()=>run())
 chrome.runtime.onMessage.addListener((m,s,reply)=>{

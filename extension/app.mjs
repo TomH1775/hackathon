@@ -1,7 +1,16 @@
 import {api as request} from './api.mjs'
 import {cards,analyze,crunch} from './core.mjs'
+import {recall} from './recall.mjs'
 const store=chrome.storage.session
-let generation=0
+const school=window.location.ancestorOrigins?.[0]
+if(school && /^https:\/\/[a-z0-9.-]+\.instructure\.com$/i.test(school)){
+ document.querySelector('#school').value=school
+ document.querySelector('#school').readOnly=true
+ document.querySelector('#close').onclick=()=>parent.postMessage('sprig-close',school)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#close').click()})
+}
+import {sources,extract,readLink} from './links.mjs'
+let assignmentCourse, generation=0
 async function api(path){return request(path,(await store.get('origin')).origin)}
 async function practice(id,file){
   let f=file
@@ -14,15 +23,15 @@ async function practice(id,file){
   GlobalWorkerOptions.workerSrc="./pdf.worker.min.mjs"
   const r=file||await fetch(f.url,{credentials:"include",signal:AbortSignal.timeout(15000)})
   if(!file&&!r.ok)throw Error()
-  const doc=await getDocument({data:new Uint8Array(await r.arrayBuffer()),isEvalSupported:false}).promise
+  const task=getDocument({data:new Uint8Array(await r.arrayBuffer()),isEvalSupported:false})
   try{
-    let text=''
+    const doc=await task.promise; let text=''
     for(let i=1;i<=Math.min(10,doc.numPages);i++){
       const page=await doc.getPage(i)
-      text+=(await page.getTextContent()).items.map(x=>x.str).join(' ')+'\n'
+      text+=(await page.getTextContent()).items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(' ')+'\n'
     }
-    return {source:f.display_name||f.name,cards:cards(text)}
-  }finally{await doc.destroy()}
+    return {source:f.display_name||f.name,cards:file?recall(text):cards(text)}
+  }finally{await task.destroy()}
 }
 
 const $=s=>document.querySelector(s)
@@ -66,7 +75,8 @@ function render(c){
    if(result.cards?.length){c.cards=result.cards;i=0;show()}
  }
  input.onchange=()=>{if(input.files[0])load(input.files[0])}
- if(c.id&&c.next&&!c.cards)load()
+ if(!$('#assignment').hidden)$('#practice').hidden=true
+ else if(c.id&&c.next&&!c.cards)load()
 }
 
 async function connect(origin){
@@ -87,7 +97,8 @@ $('#connect').onclick=async()=>{
  }catch{$('#status').textContent='Enter your HTTPS Canvas site'}
 }
 async function refresh(){
- const {state:s,origin}=await store.get(null)
+ const {state:s,origin,progress}=await store.get(null)
+ if(progress){ $('#status').textContent=progress;return }
  if(!s)return
  if(s.error){$('main').replaceChildren();$('nav').replaceChildren();$('#notice').textContent='Sign in to Canvas in this Chrome profile, then reconnect.';last=''}
  if(origin&&!$('#school').value)$('#school').value=origin
@@ -103,9 +114,117 @@ async function refresh(){
  for(const c of s.courses){
   const b=document.createElement('button');b.textContent=c.name;b.onclick=()=>render(c);$('nav').append(b)
  }
- if(s.courses.length)render(s.courses.find(c=>c.name===chosen)||s.courses[0])
+ if(s.courses.length)render(s.courses.find(c=>c.name===chosen)||s.courses.find(c=>assignmentCourse && String(c.id)===assignmentCourse)||s.courses[0])
  else $('main').textContent='No active courses.'
 }
 store.onChanged.addListener(()=>refresh())
 refresh()
 chrome.runtime.sendMessage({})
+
+window.addEventListener('message',event=>{
+ if(event.source!==parent||event.origin!==school||event.data?.type!=='sprig-assignment')return
+ const {title,text,html,loading,course}=event.data
+ assignmentCourse=course
+ store.get('state').then(({state})=>{
+  const current=state?.courses?.find(c=>String(c.id)===course)
+  if(current&&current.name!==chosen)render(current)
+ })
+ const box=$('#assignment')
+ box.hidden=false
+ if($('#practice'))$('#practice').hidden=true
+ box.innerHTML='<article><small>Assignment recall</small><h2>'+esc(title)+'</h2><div id="sources"></div><div id="deck"></div></article>'
+ const deck=$('#deck')
+ if(loading){deck.textContent='Reading instructions...';return}
+ let links=[];let content=text||''
+ if(html){
+  const template=document.createElement('template')
+  template.innerHTML=html
+  links=sources(template.content,school)
+  content=extract(template.content)
+ }
+ function start(cards){
+  const queue=[...cards]
+  function show(){
+   if(!queue.length){
+    deck.innerHTML='<p>All cards reviewed.</p><button>Practice again</button>'
+    deck.querySelector('button').onclick=()=>start(cards)
+    return
+   }
+   const [question,answer]=queue[0]
+   deck.innerHTML='<small>'+queue.length+' remaining</small><p style="font-size:20px">'+esc(question)+'</p><textarea aria-label="Your response" placeholder="Recall it before checking..." style="width:100%;padding:12px;border-radius:12px;font:inherit"></textarea><p id="feedback"></p><button id="check">'+(answer?'Reveal answer':'Self-check')+'</button>'
+   $('#check').onclick=()=>{
+    $('#check').remove()
+    $('#feedback').textContent=answer?'Answer: '+answer:'No answer key in this prompt. Check your response against your notes.'
+    for(const label of ['Review again','Got it']){
+     const b=document.createElement('button')
+     b.textContent=label
+     b.onclick=()=>{const card=queue.shift();if(label==='Review again')queue.push(card);show()}
+     deck.append(b)
+    }
+   }
+  }
+  show()
+ }
+ const source=$('#sources')
+ let attempt=0
+ if(links.length){
+  const select=document.createElement('select')
+  select.setAttribute('aria-label','Study material')
+  links.forEach(({label},i)=>select.add(new Option(label,i)))
+  if(links.length>1)source.append(select)
+  const status=document.createElement('p'),button=document.createElement('button')
+  source.append(status,button)
+  async function read(grant=false){
+   const n=++attempt
+   const {url,label}=links[Number(select.value)]
+   const access={origins:[url.origin+'/*']}
+   status.textContent='Reading '+label+'...'
+   deck.replaceChildren()
+   button.hidden=true
+   try{
+    const allowed=grant?await chrome.permissions.request(access):await chrome.permissions.contains(access)
+    if(n!==attempt)return
+    if(!allowed){
+     status.textContent=label+' / '+url.hostname
+     button.textContent='Allow and read '+url.hostname
+     button.hidden=false
+     button.onclick=()=>read(true)
+     fallback()
+     return
+    }
+    const result=await readLink(url,school)
+    const items=result.file?(await practice(null,result.file)).cards:recall(result.text)
+    if(n!==attempt)return
+    if(!items.length)throw Error()
+    status.textContent=label+' / '+url.hostname
+    start(items)
+   }catch{
+    if(n!==attempt)return
+    status.textContent='Could not read '+label+'. It may need sign-in or contain only images.'
+    button.hidden=false
+    button.textContent='Retry'
+    button.onclick=()=>read()
+    fallback()
+   }
+  }
+  select.onchange=()=>read()
+  read()
+  return
+ }
+ fallback()
+ function fallback(){
+ const items=recall(content)
+ if(items.length&&!links.length)start(items)
+ else{
+  deck.innerHTML='<p>Choose a text PDF from this assignment.</p><input type="file" accept="application/pdf" aria-label="Assignment PDF"><p id="pdfStatus"></p>'
+  deck.querySelector('input').onchange=async e=>{
+   const file=e.target.files[0]
+   if(!file)return
+   $('#pdfStatus').textContent='Reading PDF...'
+   const ticket=attempt; const data=await practice(null,file).catch(()=>null);if(ticket!==attempt)return
+   if(data?.cards?.length)start(data.cards)
+   else $('#pdfStatus').textContent='No readable text found. Try another worksheet.'
+  }
+ }
+ }
+})

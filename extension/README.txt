@@ -1,7 +1,5 @@
-Sprig for Chrome
-
-Extract the zip, open chrome://extensions, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json. Click Sprig in the Extensions menu to open the demo.
-
-For live data sign in to Canvas in the same Chrome profile. Enter the school Canvas HTTPS address and choose Connect Canvas. Approve only your school site. Sprig uses the existing session and keeps its dashboard data in browser session memory. Reconnect after restarting Chrome. Use demo clears the current connection. Manage persistent site permissions in Chrome extension settings.
-
-While connected, Sprig checks every five minutes while Chrome runs. A toolbar badge flags grade changes and busy weeks. Pin the extension to see it. Forecasts are estimates without custom drop rules, grading periods or extra credit adjustments. English category names are used. PDF practice reads up to ten pages. If Canvas blocks file downloads, select a local text PDF. Scans require OCR elsewhere.
+Sprig 1.2 for Helium and Chrome
+Load the folder containing manifest.json using Load unpacked in Developer mode. If already loaded from this folder, click Reload in Extensions and refresh Canvas.
+On your school's HTTPS *.instructure.com page, click the Sprig toolbar icon to toggle the panel. Close it with Escape or the X. The panel closes when the page reloads. Click Connect Canvas to allow your school site and use your existing login. Use demo clears the current connection. Browser session storage resets on restart. Background checks run every five minutes while connected. Forecasts omit custom grading rules. PDF practice needs selectable text.
+Open a Canvas assignment before clicking Sprig. Recall reads the current assignment instructions locally. Open questions use self-review. If there is no usable text, select the assignment PDF.
+1.3 reads linked HTTPS pages, text and PDFs with site permission. External sites are fetched without login cookies. Select a local text PDF if access fails. Answer-key labels are skipped.
