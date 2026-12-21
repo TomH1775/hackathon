@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TomH1775/hackathon/extension/schema/course-snapshot.json",
+  "title": "CourseSnapshot",
+  "description": "One Canvas course as fetched with the student's logged-in session. Field names match the Canvas REST API so grade() and crunch() from core.mjs work on assignment_groups unchanged. All Canvas ids are strings (fetched with Accept: application/json+canvas-string-ids). The whole store lives in chrome.storage.local under the key \"snapshot\" and follows $defs/Store.",
+  "type": "object",
+  "required": ["id", "name", "origin", "fetched_at", "apply_assignment_group_weights", "assignment_groups", "modules", "files"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "type": "string" },
+    "course_code": { "type": ["string", "null"] },
+    "origin": { "type": "string", "description": "Canvas origin, e.g. https://school.instructure.com", "pattern": "^https://" },
+    "html_url": { "type": "string" },
+    "fetched_at": { "$ref": "#/$defs/date" },
+    "apply_assignment_group_weights": { "type": "boolean", "description": "true: groups weighted by group_weight. false: total points." },
+    "current_score": { "type": ["number", "null"], "description": "Canvas's own current percentage from the student enrollment, if shown." },
+    "assignment_groups": { "type": "array", "items": { "$ref": "#/$defs/AssignmentGroup" } },
+    "modules": { "type": "array", "items": { "$ref": "#/$defs/Module" } },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/FileLink" }, "description": "Files linked from assignment descriptions and module items, deduplicated by id. Never from the Files list endpoint (403 for students)." },
+    "errors": { "type": "array", "items": { "type": "string" }, "description": "Parts of this course that failed to load, e.g. \"modules: 401\"." }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9]+$" },
+    "date": { "type": "string", "format": "date-time" },
+    "Store": {
+      "description": "Value of chrome.storage.local key \"snapshot\".",
+      "type": "object",
+      "required": ["schema_version", "origin", "fetched_at", "courses"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "origin": { "type": "string", "pattern": "^https://" },
+        "fetched_at": { "$ref": "#/$defs/date" },
+        "courses": { "type": "array", "items": { "$ref": "#" } },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "AssignmentGroup": {
+      "type": "object",
+      "required": ["id", "name", "group_weight", "assignments"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "position": { "type": ["integer", "null"] },
+        "group_weight": { "type": ["number", "null"], "description": "Percent of final grade when apply_assignment_group_weights is true." },
+        "rules": { "type": ["object", "null"], "description": "Canvas drop rules (drop_lowest, drop_highest, never_drop). Not applied by grade()." },
+        "assignments": { "type": "array", "items": { "$ref": "#/$defs/Assignment" } }
+      }
+    },
+    "Assignment": {
+      "type": "object",
+      "required": ["id", "name", "due_at", "points_possible", "submission"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "due_at": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "points_possible": { "type": ["number", "null"] },
+        "omit_from_final_grade": { "type": "boolean" },
+        "grading_type": { "type": ["string", "null"] },
+        "submission_types": { "type": "array", "items": { "type": "string" } },
+        "html_url": { "type": ["string", "null"] },
+        "file_ids": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Files linked from the description. The description HTML itself is not stored." },
+        "submission": {
+          "type": ["object", "null"],
+          "properties": {
+            "score": { "type": ["number", "null"] },
+            "grade": { "type": ["string", "null"] },
+            "excused": { "type": ["boolean", "null"] },
+            "missing": { "type": ["boolean", "null"] },
+            "late": { "type": ["boolean", "null"] },
+            "submitted_at": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+            "workflow_state": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "Module": {
+      "type": "object",
+      "required": ["id", "name", "items"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "position": { "type": ["integer", "null"] },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/ModuleItem" } }
+      }
+    },
+    "ModuleItem": {
+      "type": "object",
+      "required": ["id", "title", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string" },
+        "type": { "enum": ["File", "Page", "Discussion", "Assignment", "Quiz", "SubHeader", "ExternalUrl", "ExternalTool"] },
+        "content_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "position": { "type": ["integer", "null"] },
+        "indent": { "type": ["integer", "null"] },
+        "html_url": { "type": ["string", "null"] },
+        "external_url": { "type": ["string", "null"] }
+      }
+    },
+    "FileLink": {
+      "type": "object",
+      "required": ["id", "name", "download_url", "sources"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "description": "Link text or module item title." },
+        "download_url": { "type": "string", "description": "{origin}/courses/{course}/files/{id}/download" },
+        "html_url": { "type": "string" },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["type", "id", "name"],
+            "properties": {
+              "type": { "enum": ["assignment", "module_item"] },
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

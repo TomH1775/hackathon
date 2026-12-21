@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Canvas Radar",
+  "version": "0.1.0",
+  "description": "Upcoming tests, their share of your grade, and what score you need. Reads Canvas with your own login.",
+  "permissions": ["storage", "sidePanel", "scripting"],
+  "host_permissions": ["https://*.instructure.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Open Canvas Radar" },
+  "side_panel": { "default_path": "sidepanel/index.html" },
+  "content_scripts": [
+    { "matches": ["https://*.instructure.com/*"], "js": ["content/canvas-get.js"], "run_at": "document_idle" }
+  ]
+}
