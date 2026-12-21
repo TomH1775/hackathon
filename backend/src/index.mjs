@@ -1,3 +1,5 @@
+import {json} from './http.mjs'
+
 const VERSION = '0.1.0'
 
 export default {
@@ -25,14 +27,6 @@ async function route(request, env, url) {
   const key = request.method + ' ' + url.pathname
   if (key === 'GET /health') return json({ok: true, version: VERSION, model: env.GEMINI_MODEL ?? null, gemini_key: !!env.GEMINI_API_KEY})
   return json({error: 'not found'}, 404)
-}
-
-export function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}})
-}
-
-export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status }
 }
 
 // No Origin (curl, server) gets no CORS headers. A browser origin must be a chrome
