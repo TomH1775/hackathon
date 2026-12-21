@@ -93,3 +93,11 @@ export function analyze(c,groups,now=Date.now()){
     forecast:next?.points_possible && !next.omit_from_final_grade?[70,85,95].map(p=>calc(next,p)):[],
     scores:all.filter(a=>a.submission?.score!=null).map(a=>[a.id,a.submission.score,a.name])}
 }
+
+// Entry point for a stored snapshot (chrome.storage.local "snapshot",
+// see extension/schema/course-snapshot.json). Returns one analyze() result
+// per course plus the start of the busiest week, if any.
+export function analyzeSnapshot(store,now=Date.now()){
+  const courses=(store?.courses||[]).map(c=>analyze(c,c.assignment_groups||[],now))
+  return {courses,crunch:crunch(courses)}
+}

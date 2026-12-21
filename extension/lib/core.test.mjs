@@ -61,3 +61,20 @@ test('no weighted groups returns no tests',()=>{
  assert.deepEqual(upcomingTests([],true,now),[])
  assert.equal(analyze({name:'X'},[],now).next,undefined)
 })
+
+import {analyzeSnapshot} from './core.mjs'
+test('reads a CourseSnapshot store with string ids and nulls',()=>{
+ const store={schema_version:1,origin:'https://x.instructure.com',fetched_at:'2030-01-01T00:00:00Z',courses:[{
+  id:'101',name:'Chem',origin:'https://x.instructure.com',fetched_at:'2030-01-01T00:00:00Z',
+  apply_assignment_group_weights:true,modules:[],files:[],assignment_groups:[
+   {id:'1',name:'Homework',group_weight:null,assignments:[{id:'11',name:'HW 1',due_at:null,points_possible:null,submission:null}]},
+   {id:'2',name:'Assessments',group_weight:60,assignments:[
+    {id:'21',name:'Unit 1 Test',due_at:soon(9),points_possible:50,submission:{score:null,excused:null}}]}]}]}
+ const r=analyzeSnapshot(store,now)
+ assert.equal(r.courses[0].next,'Unit 1 Test')
+ assert.equal(r.courses[0].tests[0].id,'21')
+ assert.equal(r.courses[0].share,100)
+ assert.deepEqual(r.courses[0].forecast,[70,85,95])
+ assert.equal(r.crunch,undefined)
+ assert.deepEqual(analyzeSnapshot(undefined,now),{courses:[],crunch:undefined})
+})
