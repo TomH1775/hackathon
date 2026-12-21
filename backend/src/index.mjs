@@ -1,4 +1,7 @@
-import {json} from './http.mjs'
+import {json, HttpError} from './http.mjs'
+import {plan, coverage, readCoverageBody} from './coverage.mjs'
+
+const MAX_BODY = 45 * 1024 * 1024
 
 const VERSION = '0.1.0'
 
@@ -26,7 +29,19 @@ export default {
 async function route(request, env, url) {
   const key = request.method + ' ' + url.pathname
   if (key === 'GET /health') return json({ok: true, version: VERSION, model: env.GEMINI_MODEL ?? null, gemini_key: !!env.GEMINI_API_KEY})
+  if (key === 'POST /coverage/plan') {
+    const {course, test_id} = readCoverageBody(await readJson(request), {needFiles: false})
+    return json(plan(course, test_id))
+  }
+  if (key === 'POST /coverage') return json(await coverage(env, readCoverageBody(await readJson(request))))
   return json({error: 'not found'}, 404)
+}
+
+async function readJson(request) {
+  if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY) throw new HttpError(413, 'body too large')
+  const text = await request.text()
+  if (text.length > MAX_BODY) throw new HttpError(413, 'body too large')
+  try { return JSON.parse(text) } catch { throw new HttpError(400, 'invalid JSON') }
 }
 
 // No Origin (curl, server) gets no CORS headers. A browser origin must be a chrome

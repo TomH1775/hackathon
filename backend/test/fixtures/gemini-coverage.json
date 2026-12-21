@@ -1,0 +1,9 @@
+{
+  "topics": [
+    { "name": "Glycolysis", "summary": "Glucose splits into 2 pyruvate in the cytoplasm for a net 2 ATP and 2 NADH.", "importance": "high", "sources": [{ "file_id": "902", "where": "slides 1-2" }] },
+    { "name": "Electron transport chain", "summary": "ATP synthase uses the H+ gradient to make most of the ATP.", "importance": "high", "sources": [{ "file_id": "902", "where": "slide 10" }, { "file_id": "999", "where": "made up" }] },
+    { "name": "Light reactions", "summary": "Make ATP and NADPH for the Calvin cycle.", "importance": "medium", "sources": [{ "file_id": "903" }] },
+    { "name": "Enzymes and activation energy", "summary": "Enzymes lower activation energy.", "importance": "extreme", "sources": [{ "file_id": "904", "where": "page 1" }] }
+  ],
+  "notes": "The study guide was not provided."
+}
