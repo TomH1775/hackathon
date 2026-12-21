@@ -10,3 +10,10 @@ h2{font-size:15px;margin:0 0 4px}
 ul{margin:4px 0 0;padding-left:18px}
 .meta{color:#5a6b78;font-size:12px}
 .err{color:#a3261b}
+button.small{padding:3px 10px;font-size:12px}
+.test{border-top:1px solid #eef1f3;margin-top:8px;padding-top:8px}
+.test-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+ol.topics{margin:6px 0 0;padding-left:20px}
+ol.topics li{margin:6px 0}
+.tag{font-size:11px;padding:0 6px;border-radius:10px;background:#eef1f3;color:#5a6b78}
+.imp-high .tag{background:#fde8e6;color:#a3261b}
