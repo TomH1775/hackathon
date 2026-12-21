@@ -1,0 +1,23 @@
+{
+  "name": "study",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TomH1775/hackathon.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/TomH1775/hackathon/issues"
+  },
+  "homepage": "https://github.com/TomH1775/hackathon#readme",
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  }
+}
