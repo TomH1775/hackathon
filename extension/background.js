@@ -47,7 +47,7 @@ async function refresh(tabId) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || msg?.type !== 'refresh' || sender.tab) return
+  if (msg?.type !== 'refresh' || sender.url !== chrome.runtime.getURL('sidepanel/index.html')) return
   running ??= refresh(msg.tabId).finally(() => { running = null })
   running.then(s => reply({ok: true, courses: s.courses.length}), e => reply({ok: false, error: String(e.message || e)}))
   return true
