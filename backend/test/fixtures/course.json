@@ -1,0 +1,42 @@
+{
+  "id": "101",
+  "name": "Intro Biology (fictional)",
+  "course_code": "BIO 101",
+  "origin": "https://example.instructure.com",
+  "html_url": "https://example.instructure.com/courses/101",
+  "fetched_at": "2026-12-20T18:00:00Z",
+  "apply_assignment_group_weights": true,
+  "current_score": 88.5,
+  "assignment_groups": [
+    { "id": "1", "name": "Exams", "position": 1, "group_weight": 50, "rules": null, "assignments": [
+      { "id": "501", "name": "Quiz 1: Cells", "due_at": "2026-12-01T17:00:00Z", "points_possible": 20, "omit_from_final_grade": false, "grading_type": "points", "submission_types": ["online_quiz"], "html_url": null, "file_ids": [], "submission": { "score": 18, "grade": "18", "excused": false, "missing": false, "late": false, "submitted_at": "2026-12-01T16:00:00Z", "workflow_state": "graded" } },
+      { "id": "502", "name": "Midterm Exam", "due_at": "2027-01-08T17:00:00Z", "points_possible": 80, "omit_from_final_grade": false, "grading_type": "points", "submission_types": ["on_paper"], "html_url": null, "file_ids": ["905"], "submission": null }
+    ]},
+    { "id": "2", "name": "Homework", "position": 2, "group_weight": 50, "rules": null, "assignments": [
+      { "id": "601", "name": "HW 3", "due_at": "2026-12-15T17:00:00Z", "points_possible": 10, "omit_from_final_grade": false, "grading_type": "points", "submission_types": ["online_upload"], "html_url": null, "file_ids": [], "submission": null }
+    ]}
+  ],
+  "modules": [
+    { "id": "11", "name": "Unit 1: Cells", "position": 1, "items": [
+      { "id": "1101", "title": "Cell structure.pdf", "type": "File", "content_id": "901", "position": 1, "indent": 0, "html_url": null, "external_url": null },
+      { "id": "1102", "title": "Quiz 1: Cells", "type": "Quiz", "content_id": "77", "position": 2, "indent": 0, "html_url": null, "external_url": null }
+    ]},
+    { "id": "12", "name": "Unit 2: Energy", "position": 2, "items": [
+      { "id": "1200", "title": "Readings", "type": "SubHeader", "content_id": null, "position": 1, "indent": 0, "html_url": null, "external_url": null },
+      { "id": "1201", "title": "Cellular respiration slides", "type": "File", "content_id": "902", "position": 2, "indent": 0, "html_url": null, "external_url": null },
+      { "id": "1202", "title": "Photosynthesis review", "type": "File", "content_id": "903", "position": 3, "indent": 0, "html_url": null, "external_url": null }
+    ]},
+    { "id": "13", "name": "Unit 3: Enzymes", "position": 3, "items": [
+      { "id": "1301", "title": "Enzymes notes", "type": "File", "content_id": "904", "position": 1, "indent": 0, "html_url": null, "external_url": null },
+      { "id": "1302", "title": "Midterm Exam", "type": "Assignment", "content_id": "502", "position": 2, "indent": 0, "html_url": null, "external_url": null }
+    ]}
+  ],
+  "files": [
+    { "id": "901", "name": "Cell structure.pdf", "download_url": "https://example.instructure.com/courses/101/files/901/download", "html_url": "https://example.instructure.com/courses/101/files/901", "sources": [{ "type": "module_item", "id": "1101", "name": "Cell structure.pdf" }] },
+    { "id": "902", "name": "Cellular respiration slides", "download_url": "https://example.instructure.com/courses/101/files/902/download", "html_url": "https://example.instructure.com/courses/101/files/902", "sources": [{ "type": "module_item", "id": "1201", "name": "Cellular respiration slides" }] },
+    { "id": "903", "name": "Photosynthesis review", "download_url": "https://example.instructure.com/courses/101/files/903/download", "html_url": "https://example.instructure.com/courses/101/files/903", "sources": [{ "type": "module_item", "id": "1202", "name": "Photosynthesis review" }] },
+    { "id": "904", "name": "Enzymes notes", "download_url": "https://example.instructure.com/courses/101/files/904/download", "html_url": "https://example.instructure.com/courses/101/files/904", "sources": [{ "type": "module_item", "id": "1301", "name": "Enzymes notes" }] },
+    { "id": "905", "name": "Midterm study guide.pdf", "download_url": "https://example.instructure.com/courses/101/files/905/download", "html_url": "https://example.instructure.com/courses/101/files/905", "sources": [{ "type": "assignment", "id": "502", "name": "Midterm Exam" }] }
+  ],
+  "errors": []
+}

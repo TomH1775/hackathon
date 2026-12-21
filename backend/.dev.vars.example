@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `wrangler dev`. .dev.vars is gitignored.
+# Use the mock (npm run mock-gemini) to test without a key:
+GEMINI_API_KEY=mock
+GEMINI_API_BASE=http://127.0.0.1:8788

@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "canvas-radar-api",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "limits": { "cpu_ms": 30000 },
+  "vars": {
+    // Gemini model id. Change here, no code change needed.
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    // Comma-separated chrome-extension:// origins allowed to call the API. Empty = any origin.
+    "ALLOWED_ORIGINS": ""
+  }
+  // GEMINI_API_KEY is a secret: `npx wrangler secret put GEMINI_API_KEY`. Never put it here.
+}
