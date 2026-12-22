@@ -1,5 +1,6 @@
 import {json, HttpError} from './http.mjs'
 import {plan, coverage, readCoverageBody} from './coverage.mjs'
+import {uploadPdf} from './upload.mjs'
 import {diagnostic, practice, readQuizBody, readTopics} from './quiz.mjs'
 
 const MAX_BODY = 45 * 1024 * 1024
@@ -30,6 +31,7 @@ export default {
 async function route(request, env, url) {
   const key = request.method + ' ' + url.pathname
   if (key === 'GET /health') return json({ok: true, version: VERSION, model: env.GEMINI_MODEL ?? null, gemini_key: !!env.GEMINI_API_KEY})
+  if (key === 'POST /files') return json(await uploadPdf(env, request))
   if (key === 'POST /coverage/plan') {
     const body = await readJson(request)
     const {course, test_id} = readCoverageBody(body, {needFiles: false})

@@ -10,12 +10,12 @@ const MAX_TOPICS = 15
 const RANK = {high: 0, medium: 1, low: 2}
 
 // 5 to 8 checked questions across the test's topics, most important first.
-export async function diagnostic(env, {course, test_id, topics, files}, opts = {}) {
+export async function diagnostic(env, {course, test_id, topics, files, avoid}, opts = {}) {
   const ctx = context(env, course, test_id, topics, files, opts)
   const ranked = [...topics].sort((a, b) => (RANK[a.importance] ?? 1) - (RANK[b.importance] ?? 1)).slice(0, DIAGNOSTIC.max)
   const per = Math.max(1, Math.ceil(12 / ranked.length)) // spares, since some won't pass the checks
   const {picked, dropped, model} = await rounds(ctx, ranked, DIAGNOSTIC,
-    `Write ${per} question${per > 1 ? 's' : ''} for every topic, ${per * ranked.length} in all. This is a quick check of what the student already knows: each takes under a minute.`)
+    `Write ${per} question${per > 1 ? 's' : ''} for every topic, ${per * ranked.length} in all. This is a quick check of what the student already knows: each takes under a minute.`, avoid)
   return {
     schema_version: 1, course_id: course.id, test_id: ctx.testId, generated_at: ctx.at, model,
     questions: picked,

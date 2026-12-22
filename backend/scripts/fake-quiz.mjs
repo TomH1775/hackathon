@@ -19,12 +19,26 @@ const Q = {
     {q: 'Which formula uses the discriminant?', choices: ['The quadratic formula', 'The distance formula', 'The slope formula', 'The midpoint formula'], ev: ['913', '#9', 'The quadratic formula uses it'], steps: ['The quadratic formula.'], src: ['911', 'slide 3']},
   ],
 }
-const all = Object.values(Q).flat()
+// Only offered when asked for practice, so a practice set has something new.
+const PRACTICE = {
+  'Solving by factoring': [
+    {q: 'Solve x^2 + 7x + 12 = 0.', choices: ['x = -3, x = -4', 'x = 3, x = 4', 'x = 2, x = 6', 'x = -2, x = -6'], math: {kind: 'solve', expression: 'x^2 + 7x + 12 = 0', variable: 'x'}, steps: ['3 and 4 multiply to 12 and add to 7.', 'Factor: (x + 3)(x + 4) = 0.', 'x = -3 or x = -4.'], src: ['912', 'page 1, #2']},
+    {q: 'What is the positive solution of x^2 - x - 20 = 0?', a: '5', math: {kind: 'solve', expression: 'x^2 - x - 20 = 0', variable: 'x'}, steps: ['Factor: (x - 5)(x + 4) = 0.', 'x = 5 or x = -4, so the positive one is 5.'], src: ['912', 'page 1, #3']},
+    {q: 'What is the positive solution of 2x^2 - 3x - 2 = 0?', a: '2', math: {kind: 'solve', expression: '2x^2 - 3x - 2 = 0', variable: 'x'}, steps: ['Factor: (2x + 1)(x - 2) = 0.', 'x = -1/2 or x = 2, so the positive one is 2.'], src: ['911', 'slide 2']},
+  ],
+  'The discriminant': [
+    {q: 'What is the discriminant of x^2 + 6x + 9 = 0?', a: '0', math: {kind: 'evaluate', expression: '6^2 - 4*1*9'}, steps: ['b^2 - 4ac = 36 - 36.', 'The discriminant is 0.'], src: ['911', 'slide 3']},
+    {q: 'What is the discriminant of x^2 + 2x + 5 = 0?', a: '-16', math: {kind: 'evaluate', expression: '2^2 - 4*1*5'}, steps: ['b^2 - 4ac = 4 - 20.', 'The discriminant is -16.'], src: ['911', 'slide 3']},
+    {q: 'For which k does x^2 + 6x + k = 0 have one real solution?', a: '9', math: {kind: 'solve', expression: '6^2 - 4k = 0', variable: 'k'}, steps: ['One real solution means 36 - 4k = 0.', 'So k = 9.'], src: ['911', 'slide 3']},
+  ],
+}
+const all = [Q, PRACTICE].flatMap(o => Object.values(o).flat())
 
 export function writer(text) {
   const topics = [...text.split('\nTopics:\n')[1].split('\n\n')[0].matchAll(/^\d+\. ([^:\n]+)/gm)].map(m => m[1])
   const avoid = text.split('Do not repeat these:\n')[1] ?? ''
-  return {questions: topics.flatMap((t, i) => (Q[t] ?? []).filter(x => !avoid.includes(x.q)).map(x => ({
+  const bank = t => [...(text.includes('problems on this topic') ? PRACTICE[t] ?? [] : []), ...(Q[t] ?? [])]
+  return {questions: topics.flatMap((t, i) => bank(t).filter(x => !avoid.includes(x.q)).map(x => ({
     topic: i + 1, type: x.choices ? 'choice' : 'number', prompt: x.q, choices: x.choices ?? [], answer_index: x.choices ? 0 : -1,
     answer: x.choices?.[0] ?? x.a, source: {file_id: x.src[0], where: x.src[1]},
   })))}

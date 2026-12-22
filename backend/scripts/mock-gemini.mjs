@@ -13,6 +13,13 @@ createServer((req, res) => {
   req.on('data', c => chunks.push(c))
   req.on('end', () => {
     const body = Buffer.concat(chunks)
+    const base = `http://127.0.0.1:${port}`
+    if (req.url === '/upload/v1beta/files') { console.log('upload start'); res.writeHead(200, {'x-goog-upload-url': base + '/upload-bytes'}); return res.end('{}') }
+    if (req.url === '/upload-bytes') {
+      console.log('upload', body.length, 'bytes')
+      res.writeHead(200, {'Content-Type': 'application/json'})
+      return res.end(JSON.stringify({file: {name: 'files/mock', uri: 'https://generativelanguage.googleapis.com/v1beta/files/mock-' + body.length, state: 'ACTIVE'}}))
+    }
     const ok = req.method === 'POST' && /\/v1beta\/models\/[^/]+:generateContent$/.test(req.url) && req.headers['x-goog-api-key']
     console.log(req.method, req.url, `${body.length} bytes`, ok ? 'ok' : 'rejected')
     res.writeHead(ok ? 200 : 400, {'Content-Type': 'application/json'})

@@ -1,5 +1,5 @@
 import {fetchSnapshot, STORAGE_KEY} from './fetcher/snapshot.mjs'
-import {requestCoverage, fetchCanvasFile, coverageKey} from './fetcher/coverage.mjs'
+import {requestCoverage, coverageKey} from './fetcher/coverage.mjs'
 import {API_BASE} from './config.js'
 
 const CANVAS = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.instructure\.com\//i
@@ -58,7 +58,7 @@ async function coverage(courseId, testId) {
   if (!course) throw Error('Course not in snapshot. Refresh first.')
   await chrome.storage.local.set({[key]: {state: 'loading', at: new Date().toISOString()}})
   try {
-    const result = await requestCoverage({api: API_BASE, course, testId, fetchFile: url => fetchCanvasFile(url)})
+    const result = await requestCoverage({api: API_BASE, course, testId})
     await chrome.storage.local.set({[key]: {state: 'ok', at: new Date().toISOString(), result}})
   } catch (e) {
     const offline = e instanceof TypeError

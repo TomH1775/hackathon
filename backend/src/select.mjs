@@ -1,7 +1,7 @@
 import {HttpError} from './http.mjs'
 
 export const MAX_FILES = 12
-const IS_TEST = /test|quiz|exam|midterm|final\b/i
+const IS_TEST = /^(?!.*(review|study guide|test day)).*(test|quiz|exam|midterm|final\b)/i
 
 // The assignment for test_id plus where it sits in the course.
 export function findTest(course, testId) {

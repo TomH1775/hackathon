@@ -118,7 +118,7 @@ export function readCoverageBody(body, {needFiles = true} = {}) {
   if (!/^[0-9]+$/.test(String(test_id ?? ''))) throw new HttpError(400, 'test_id must be a Canvas id')
   if (needFiles && files != null) {
     if (!Array.isArray(files) || files.length > MAX_FILES * 2) throw new HttpError(400, `files must be an array of at most ${MAX_FILES * 2}`)
-    for (const f of files) if (!f || !/^[0-9]+$/.test(String(f.id)) || (typeof f.data !== 'string' && typeof f.text !== 'string')) throw new HttpError(400, 'each file needs id and base64 data or text')
+    for (const f of files) if (!f || !/^[0-9]+$/.test(String(f.id)) || ![f.data, f.text, f.uri].some(v => typeof v === 'string')) throw new HttpError(400, 'each file needs id and one of uri, text or data')
   }
   return {course, test_id: String(test_id), files: files ?? []}
 }

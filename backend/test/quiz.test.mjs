@@ -51,14 +51,14 @@ test('diagnostic: 5 to 8 questions, bad ones dropped, solver never sees the answ
 test('practice: 3 to 5 worked problems for each missed topic', async () => {
   const out = await practice(env, body(), {fetchImpl: fake()})
   assert.ok(validPractice(out), JSON.stringify(validPractice.errors))
-  assert.deepEqual(out.topics.map(t => [t.topic, t.problems.length, t.short]), [['Solving by factoring', 4, false], ['The discriminant', 3, false]])
+  assert.deepEqual(out.topics.map(t => [t.topic, t.problems.length, t.short]), [['Solving by factoring', 5, false], ['The discriminant', 5, false]])
   for (const p of out.topics.flatMap(t => t.problems)) assert.ok(p.solution.length)
   assert.equal(out.topics[1].problems.find(p => p.check.method === 'answer_key').check.quote_confirmed, true)
 })
 
 test('practice skips questions already seen, retries once, then says it is short', async () => {
   const calls = []
-  const out = await practice(env, {...body(), topics: [topics[1]], avoid: ['What does a negative discriminant tell you?']}, {fetchImpl: fake(calls)})
+  const out = await practice(env, {...body(), topics: [topics[1]], avoid: ['x^2 + 6x + 9', 'x^2 + 2x + 5', 'x^2 + 6x + k'].map((e, i) => `${i < 2 ? 'What is the discriminant of' : 'For which k does'} ${e} = 0${i < 2 ? '?' : ' have one real solution?'}`).concat('What does a negative discriminant tell you?')}, {fetchImpl: fake(calls)})
   assert.equal(out.topics[0].problems.length, 2)
   assert.equal(out.topics[0].short, true)
   assert.equal(calls.filter(c => c.generationConfig.responseJsonSchema.properties.questions).length, 2)
