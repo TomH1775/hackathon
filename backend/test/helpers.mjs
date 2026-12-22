@@ -19,3 +19,15 @@ export const sentFiles = () => [
   {id: '903', name: 'Photosynthesis review.docx', data: b64('photosynthesis.docx')},
   {id: '904', name: 'Enzymes notes', mime_type: 'application/pdf', data: b64('enzymes.pdf')},
 ]
+
+const quizSchema = load('../schema/quiz.json')
+ajv.addSchema(quizSchema)
+export const validDiagnostic = ajv.compile({$ref: quizSchema.$id + '#/$defs/Diagnostic'})
+export const validPractice = ajv.compile({$ref: quizSchema.$id + '#/$defs/PracticeSet'})
+
+export const algebra = () => JSON.parse(fx('algebra-course.json'))
+export const algebraFiles = () => [
+  {id: '911', name: '4.1-4.2 slides', mime_type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', data: b64('quadratics.pptx')},
+  {id: '912', name: '4.1 Worksheet', mime_type: 'application/pdf', data: b64('worksheet-4-1.pdf')},
+  {id: '913', name: '4.2 Worksheet KEY.docx', data: b64('worksheet-key.docx')},
+]

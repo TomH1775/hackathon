@@ -1,9 +1,10 @@
 import {json, HttpError} from './http.mjs'
 import {plan, coverage, readCoverageBody} from './coverage.mjs'
+import {diagnostic, practice, readQuizBody, readTopics} from './quiz.mjs'
 
 const MAX_BODY = 45 * 1024 * 1024
 
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 
 export default {
   async fetch(request, env) {
@@ -30,10 +31,13 @@ async function route(request, env, url) {
   const key = request.method + ' ' + url.pathname
   if (key === 'GET /health') return json({ok: true, version: VERSION, model: env.GEMINI_MODEL ?? null, gemini_key: !!env.GEMINI_API_KEY})
   if (key === 'POST /coverage/plan') {
-    const {course, test_id} = readCoverageBody(await readJson(request), {needFiles: false})
-    return json(plan(course, test_id))
+    const body = await readJson(request)
+    const {course, test_id} = readCoverageBody(body, {needFiles: false})
+    return json(plan(course, test_id, body.topics == null ? null : readTopics(body.topics)))
   }
   if (key === 'POST /coverage') return json(await coverage(env, readCoverageBody(await readJson(request))))
+  if (key === 'POST /diagnostic') return json(await diagnostic(env, readQuizBody(await readJson(request))))
+  if (key === 'POST /practice') return json(await practice(env, readQuizBody(await readJson(request))))
   return json({error: 'not found'}, 404)
 }
 

@@ -67,3 +67,25 @@ export function planFiles(course, testId, max = MAX_FILES) {
   const files = ids.filter(id => known.has(id)).slice(0, max).map(id => known.get(id))
   return {test, group, prevTest: prevTest ?? null, windowModules: windowModules.reverse(), files}
 }
+
+// Teachers name keys all sorts of ways: "4.3 KEY.pdf", "Unit 4 review answers", "WS_solutions".
+// "Key terms" and "solutions of equations" are lesson titles, not keys.
+export function isAnswerKey(name) {
+  const n = String(name ?? '').replace(/[_\-.]+/g, ' ').toLowerCase()
+  if (/\banswers?\b|\banskey\b|\bsolns?\b/.test(n)) return true
+  if (/\bkey\b(?! (terms?|concepts?|ideas?|vocab\w*|points?|words?|features?|skills?))/.test(n)) return true
+  return /\bsolutions\b(?! (of|to|and)\b)/.test(n) && /\b(ws|worksheet|review|hw|homework|quiz|practice|guide|packet|test)\b/.test(n)
+}
+
+const MAX_KEYS = 5
+
+// Files for questions on these topics: what the topics cite, then answer keys from the
+// test's own window. Keys keep a few slots so citations can't push them all out.
+export function planTopicFiles(course, testId, topics, max = MAX_FILES) {
+  const p = planFiles(course, testId, Infinity)
+  const known = new Map(course.files.map(f => [f.id, f]))
+  const cited = [...new Set(topics.flatMap(t => (t.sources ?? []).map(s => String(s.file_id))))].filter(id => known.has(id)).map(id => known.get(id))
+  const base = cited.length ? cited : p.files.filter(f => !isAnswerKey(f.name))
+  const keys = p.files.filter(f => isAnswerKey(f.name) && !base.includes(f)).slice(0, MAX_KEYS)
+  return {...p, files: [...base.slice(0, max - keys.length), ...keys]}
+}
