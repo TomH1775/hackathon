@@ -1,9 +1,9 @@
 import {HttpError} from './http.mjs'
 
-const DEFAULT_BASE = 'https://generativelanguage.googleapis.com'
+export const DEFAULT_BASE = 'https://generativelanguage.googleapis.com'
 
 // Calls Gemini generateContent and returns the parsed JSON that matches `schema`.
-// parts: Gemini content parts, e.g. {text} or {inline_data: {mime_type, data}}.
+// parts: Gemini content parts, e.g. {text} or {inline_data: {mime_type, data}} or {file_data: {mime_type, file_uri}}.
 // env.GEMINI_API_BASE lets tests and wrangler dev point at a mock server.
 export async function generateJson(env, {system, parts, schema, temperature = 0.2}, fetchImpl = fetch) {
   if (!env.GEMINI_API_KEY) throw new HttpError(503, 'GEMINI_API_KEY is not set on the Worker')

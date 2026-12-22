@@ -74,7 +74,7 @@ test('Worker routes: /health, /coverage/plan, /coverage, errors, CORS', async ()
   globalThis.fetch = async () => geminiReply(mocked)
   try {
     const call = (path, body, headers = {}) => worker.fetch(new Request('http://w' + path, body === undefined ? {headers} : {method: 'POST', headers: {'Content-Type': 'application/json', ...headers}, body: typeof body === 'string' ? body : JSON.stringify(body)}), env)
-    assert.deepEqual(await (await call('/health')).json(), {ok: true, version: '0.1.0', model: 'gemini-test', gemini_key: true})
+    assert.deepEqual(await (await call('/health')).json(), {ok: true, version: '0.2.0', model: 'gemini-test', gemini_key: true})
 
     const planRes = await call('/coverage/plan', {course: course(), test_id: '502'})
     assert.equal((await planRes.json()).files.length, 4)

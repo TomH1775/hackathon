@@ -1,0 +1,149 @@
+{
+ "id": "202",
+ "name": "Algebra II (fictional)",
+ "course_code": "ALG 2",
+ "origin": "https://example.instructure.com",
+ "html_url": "https://example.instructure.com/courses/202",
+ "fetched_at": "2026-12-20T18:00:00Z",
+ "apply_assignment_group_weights": true,
+ "current_score": 84,
+ "assignment_groups": [
+  {
+   "id": "21",
+   "name": "Assessments",
+   "position": 1,
+   "group_weight": 70,
+   "rules": null,
+   "assignments": [
+    {
+     "id": "701",
+     "name": "Unit 4 Test",
+     "due_at": "2027-01-15T17:00:00Z",
+     "points_possible": 100,
+     "omit_from_final_grade": false,
+     "grading_type": "points",
+     "submission_types": [
+      "on_paper"
+     ],
+     "html_url": null,
+     "file_ids": [],
+     "submission": null
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "name": "Homework",
+   "position": 2,
+   "group_weight": 30,
+   "rules": null,
+   "assignments": [
+    {
+     "id": "702",
+     "name": "HW 4.1",
+     "due_at": "2027-01-08T17:00:00Z",
+     "points_possible": 10,
+     "omit_from_final_grade": false,
+     "grading_type": "points",
+     "submission_types": [
+      "on_paper"
+     ],
+     "html_url": null,
+     "file_ids": [],
+     "submission": null
+    }
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "41",
+   "name": "Unit 4: Quadratics",
+   "position": 1,
+   "items": [
+    {
+     "id": "4101",
+     "title": "4.1-4.2 slides",
+     "type": "File",
+     "content_id": "911",
+     "position": 1,
+     "indent": 0,
+     "html_url": null,
+     "external_url": null
+    },
+    {
+     "id": "4102",
+     "title": "4.1 Worksheet",
+     "type": "File",
+     "content_id": "912",
+     "position": 2,
+     "indent": 0,
+     "html_url": null,
+     "external_url": null
+    },
+    {
+     "id": "4103",
+     "title": "4.2 Worksheet KEY",
+     "type": "File",
+     "content_id": "913",
+     "position": 3,
+     "indent": 0,
+     "html_url": null,
+     "external_url": null
+    },
+    {
+     "id": "4104",
+     "title": "Unit 4 Test",
+     "type": "Assignment",
+     "content_id": "701",
+     "position": 4,
+     "indent": 0,
+     "html_url": null,
+     "external_url": null
+    }
+   ]
+  }
+ ],
+ "files": [
+  {
+   "id": "911",
+   "name": "4.1-4.2 slides",
+   "download_url": "https://example.instructure.com/courses/202/files/911/download",
+   "html_url": "https://example.instructure.com/courses/202/files/911",
+   "sources": [
+    {
+     "type": "module_item",
+     "id": "4101",
+     "name": "4.1-4.2 slides"
+    }
+   ]
+  },
+  {
+   "id": "912",
+   "name": "4.1 Worksheet",
+   "download_url": "https://example.instructure.com/courses/202/files/912/download",
+   "html_url": "https://example.instructure.com/courses/202/files/912",
+   "sources": [
+    {
+     "type": "module_item",
+     "id": "4102",
+     "name": "4.1 Worksheet"
+    }
+   ]
+  },
+  {
+   "id": "913",
+   "name": "4.2 Worksheet KEY",
+   "download_url": "https://example.instructure.com/courses/202/files/913/download",
+   "html_url": "https://example.instructure.com/courses/202/files/913",
+   "sources": [
+    {
+     "type": "module_item",
+     "id": "4103",
+     "name": "4.2 Worksheet KEY"
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TomH1775/hackathon/backend/schema/quiz.json",
+  "title": "Diagnostic and PracticeSet",
+  "description": "Returned by POST /diagnostic ($defs/Diagnostic) and POST /practice ($defs/PracticeSet). Every question was answered twice by separate model calls and then passed the check recorded in `check`.",
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9]+$" },
+    "Question": {
+      "type": "object",
+      "required": ["id", "topic", "type", "prompt", "choices", "answer_index", "answer", "answer_value", "solution", "source", "check"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^q[0-9]+$" },
+        "topic": { "type": "string", "description": "Name of the Coverage topic." },
+        "type": { "enum": ["choice", "number"] },
+        "prompt": { "type": "string" },
+        "choices": { "type": "array", "items": { "type": "string" }, "description": "4 for choice, empty for number." },
+        "answer_index": { "type": ["integer", "null"] },
+        "answer": { "type": "string" },
+        "answer_value": { "type": ["number", "null"], "description": "Numeric answer for type number." },
+        "solution": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Worked solution, one step per item." },
+        "source": {
+          "type": "object",
+          "required": ["file_id", "file_name", "url", "where"],
+          "properties": {
+            "file_id": { "$ref": "#/$defs/id" },
+            "file_name": { "type": "string" },
+            "url": { "type": "string", "description": "Canvas page of the teacher's file, from the snapshot." },
+            "where": { "type": ["string", "null"] }
+          }
+        },
+        "check": {
+          "type": "object",
+          "required": ["method", "expression", "file_id", "file_name", "where", "quote", "quote_confirmed"],
+          "properties": {
+            "method": { "enum": ["math", "answer_key", "course_file"], "description": "math: computed with mathjs. answer_key: quoted from a file named as an answer key. course_file: quoted from other class material, which is weaker." },
+            "expression": { "type": ["string", "null"], "description": "What was computed." },
+            "file_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+            "file_name": { "type": ["string", "null"] },
+            "where": { "type": ["string", "null"] },
+            "quote": { "type": ["string", "null"] },
+            "quote_confirmed": { "type": ["boolean", "null"], "description": "true: code found the quote in the file's text. false: the file is a PDF, so the quote is the model's reading of the page." }
+          }
+        }
+      }
+    },
+    "Dropped": { "type": "array", "items": { "type": "string" }, "description": "Why each rejected question was rejected." },
+    "Files": { "$ref": "coverage.json#/properties/files" },
+    "Diagnostic": {
+      "type": "object",
+      "required": ["schema_version", "course_id", "test_id", "generated_at", "model", "questions", "untested_topics", "dropped", "short", "files"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "course_id": { "$ref": "#/$defs/id" },
+        "test_id": { "$ref": "#/$defs/id" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "model": { "type": "string" },
+        "questions": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/Question" } },
+        "untested_topics": { "type": "array", "items": { "type": "string" } },
+        "dropped": { "$ref": "#/$defs/Dropped" },
+        "short": { "type": "boolean", "description": "true: fewer than 5 questions passed." },
+        "files": { "$ref": "#/$defs/Files" }
+      }
+    },
+    "PracticeSet": {
+      "type": "object",
+      "required": ["schema_version", "course_id", "test_id", "generated_at", "model", "topics", "files"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "course_id": { "$ref": "#/$defs/id" },
+        "test_id": { "$ref": "#/$defs/id" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "model": { "type": "string" },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["topic", "problems", "dropped", "short"],
+            "properties": {
+              "topic": { "type": "string" },
+              "problems": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/Question" } },
+              "dropped": { "$ref": "#/$defs/Dropped" },
+              "short": { "type": "boolean", "description": "true: fewer than 3 problems passed." }
+            }
+          }
+        },
+        "files": { "$ref": "#/$defs/Files" }
+      }
+    }
+  }
+}

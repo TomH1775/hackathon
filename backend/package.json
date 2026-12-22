@@ -10,7 +10,8 @@
     "mock-gemini": "node scripts/mock-gemini.mjs"
   },
   "dependencies": {
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.2",
+    "mathjs": "^15.3.0"
   },
   "devDependencies": {
     "ajv": "^8.20.0",
