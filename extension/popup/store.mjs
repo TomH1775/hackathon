@@ -5,13 +5,15 @@
 // Changes are applied one after another so parallel downloads can't overwrite each other.
 let queue = Promise.resolve()
 
-export async function read(key) { return (await chrome.storage.local.get(key))[key] ?? {} }
+export async function read(key) {
+  return (await chrome.storage.local.get(key))[key] ?? {}
+}
 
 export function update(key, change) {
   const next = queue.then(async () => {
     const rec = await read(key)
     change(rec)
-    await chrome.storage.local.set({[key]: rec})
+    await chrome.storage.local.set({ [key]: rec })
     return rec
   })
   queue = next.catch(() => {})

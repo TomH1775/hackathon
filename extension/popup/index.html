@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sprig</title>
+<link rel="stylesheet" href="panel.css">
+<body>
+<header><h1><img src="../leaf48.png" alt="">Sprig</h1><button id="help" class="link">How it works</button></header>
+<div id="home">
+<nav aria-label="Study mode"><button id="study">Study</button><button id="canvas">Canvas tests</button></nav>
+<main id="start">
+<div class="hero">
+<small>OFFLINE DEMO</small>
+<h2>Algebra warm-up</h2>
+<p id="detail">3 questions · about 2 min</p>
+<button id="demo">Try the quiz →</button>
+<svg aria-hidden="true" viewBox="0 0 140 155">
+<circle cx="76" cy="69" r="55" fill="#286251"/>
+<path fill="#e8f7ca" d="M8 96Q39 90 69 113Q101 90 132 96L121 134Q98 130 69 144Q36 128 19 134Z"/>
+<path fill="#b1e6ae" d="M16 82Q55 85 69 109L69 139Q50 119 24 119ZM124 82Q88 85 69 109L69 139Q92 119 116 119Z"/>
+<path fill="none" stroke="#dafe81" stroke-width="4" d="M69 110Q66 67 83 49M69 88L50 72"/>
+<path fill="#dafe81" d="M76 68Q70 25 115 22Q118 64 76 68Z"/>
+<path fill="#87d7aa" d="M65 84Q31 85 24 48Q63 46 65 84Z"/>
+<path fill="#ffcd80" d="M45 9l3 10 9 3-9 3-3 10-3-10-9-3 9-3ZM116 60l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
+</svg></div>
+<h2 class="sub">Make recall cards</h2>
+<button class="tile" id="assignment"><b>↗</b><span>Current assignment<small>Read instructions and study links</small></span>›</button>
+<button class="tile" id="notes"><b>≡</b><span>Paste notes or add a PDF<small>Practice privately on this device</small></span>›</button>
+<button class="tile" id="resume" hidden><b>✓</b><span>Resume cards<small></small></span>›</button>
+</main>
+<main id="courses" hidden>
+<div class="row"><h2>My tests</h2><button id="refresh" class="primary">Sync Canvas</button></div>
+<p id="status" role="status"></p>
+<p class="notice">Sync saves course data here. Topic and quiz requests send a course outline and selected materials to your server and Google Gemini. Keep the popup open during generation.</p>
+<div id="tests"></div>
+</main>
+</div>
+<main id="quiz" hidden></main>
+<script type="module" src="panel.js"></script>
+</body></html>

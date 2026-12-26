@@ -46,6 +46,7 @@ export function scoreDiagnostic(questions, answers) {
 
 // What a check's method means, in words for the student.
 export function checkLabel(c) {
+  if (c.method === 'demo') return 'Sprig sample problem · offline'
   if (c.method === 'math') return 'Answer checked by calculation'
   const at = c.file_name + (c.where ? `, ${c.where}` : '')
   return c.method === 'answer_key' ? `Answer checked against ${at}` : `Answer comes from ${at}. No answer key covers it.`

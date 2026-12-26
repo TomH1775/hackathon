@@ -1,14 +1,43 @@
 {
   "manifest_version": 3,
-  "name": "Canvas Radar",
-  "version": "0.1.0",
-  "description": "Upcoming tests, their share of your grade, and what score you need. Reads Canvas with your own login.",
-  "permissions": ["storage", "sidePanel", "scripting"],
-  "host_permissions": ["https://*.instructure.com/*", "https://*.inscloudgate.net/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "Open Canvas Radar" },
-  "side_panel": { "default_path": "sidepanel/index.html" },
+  "name": "Sprig \u2022 Canvas study buddy",
+  "version": "2.0.0",
+  "description": "Turn notes and Canvas assignments into recall cards. Practice missed topics and save your progress.",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.instructure.com/*",
+    "https://*.inscloudgate.net/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_title": "Open Sprig"
+  },
   "content_scripts": [
-    { "matches": ["https://*.instructure.com/*"], "js": ["content/canvas-get.js"], "run_at": "document_idle" }
+    {
+      "matches": [
+        "https://*.instructure.com/*"
+      ],
+      "js": [
+        "content/canvas-get.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "leaf16.png",
+    "32": "leaf32.png",
+    "48": "leaf48.png",
+    "128": "leaf128.png"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
   ]
 }

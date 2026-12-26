@@ -1,6 +1,6 @@
 import {generateJson} from './gemini.mjs'
 import {isAnswerKey} from './select.mjs'
-import {fits, onlyChoiceFits, valueOf, matches} from './mathcheck.mjs'
+import {completeQuadratic, fits, onlyChoiceFits, valueOf, matches} from './mathcheck.mjs'
 
 // Questions are written by one model call and answered by a second call that never sees
 // the first one's answers. A question is kept only if both agree and the answer then
@@ -176,6 +176,10 @@ export function checkAnswer(q, s, {used, texts}) {
   if (s.math && s.math.kind !== 'none') {
     const ok = q.type === 'choice' ? onlyChoiceFits(s.math, q.choices, q.answer_index) : fits(s.math, q.answer)
     if (ok === false) return {reason: 'math check failed'}
+    if (ok && s.math.kind === 'solve' && /\b(?:all|both)\b.*\b(?:solutions?|roots?|values?)\b/i.test(q.prompt)) {
+      const answer = q.type === 'choice' ? q.choices[q.answer_index] : q.answer
+      if (completeQuadratic(s.math, answer) === false) return {reason: 'incomplete solution'}
+    }
     if (ok) return {check: {method: 'math', expression: String(s.math.expression), file_id: null, file_name: null, where: null, quote: null, quote_confirmed: null}}
   }
   const quote = String(s.evidence?.quote ?? '').trim()

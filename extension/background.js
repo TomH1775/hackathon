@@ -5,18 +5,6 @@ import {API_BASE} from './config.js'
 const CANVAS = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.instructure\.com\//i
 export const isCanvas = url => !!url && CANVAS.test(url)
 
-// Clicking the toolbar icon opens the side panel; it is only enabled on Canvas tabs.
-chrome.sidePanel.setPanelBehavior({openPanelOnActionClick: true}).catch(() => {})
-
-async function syncPanel(tabId, url) {
-  await chrome.sidePanel.setOptions({tabId, path: 'sidepanel/index.html', enabled: isCanvas(url)}).catch(() => {})
-}
-chrome.tabs.onUpdated.addListener((tabId, info, tab) => { if (info.url || info.status === 'complete') syncPanel(tabId, tab.url) })
-chrome.tabs.onActivated.addListener(async ({tabId}) => syncPanel(tabId, (await chrome.tabs.get(tabId)).url))
-chrome.runtime.onInstalled.addListener(async () => {
-  for (const t of await chrome.tabs.query({})) syncPanel(t.id, t.url)
-})
-
 // Asks the content script in the Canvas tab to do the GET, injecting it if the tab
 // was open before the extension loaded.
 async function canvasGet(tabId, path) {
@@ -62,13 +50,13 @@ async function coverage(courseId, testId) {
     await chrome.storage.local.set({[key]: {state: 'ok', at: new Date().toISOString(), result}})
   } catch (e) {
     const offline = e instanceof TypeError
-    await chrome.storage.local.set({[key]: {state: 'error', at: new Date().toISOString(), message: offline ? `Can't reach ${API_BASE}` : String(e.message || e)}})
+    await chrome.storage.local.set({[key]: {state: 'error', at: new Date().toISOString(), message: offline ? 'Start the Sprig server or try the offline demo.' : String(e.message || e)}})
     throw e
   }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.url !== chrome.runtime.getURL('sidepanel/index.html')) return
+  if (sender.url !== chrome.runtime.getURL('popup/index.html')) return
   if (msg?.type === 'refresh') {
     running ??= refresh(msg.tabId).finally(() => { running = null })
     running.then(s => reply({ok: true, courses: s.courses.length}), e => reply({ok: false, error: String(e.message || e)}))

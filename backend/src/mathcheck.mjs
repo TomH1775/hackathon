@@ -153,3 +153,36 @@ export function onlyChoiceFits(spec, choices, index) {
 fits({kind: 'solve', expression: 'x^2 - 5x + 6 = 0'}, '2, 3')
 fits({kind: 'equivalent', expression: '(x+2)(x-3)'}, 'x^2 - x - 6')
 fits({kind: 'evaluate', expression: 'log(8, 2) + sqrt(4)/2 - abs(-1)'}, '3')
+
+// Substitution alone can't prove that both roots were supplied. For simple
+// quadratics, combine polynomial coefficients [constant, linear, quadratic].
+// Unknown syntax falls back to the existing substitution check.
+export function completeQuadratic(spec, answer) {
+  const parts = tidy(spec.expression).split('=')
+  if (parts.length !== 2 || parts.some(p => !compile(p))) return null
+  function coeff(n) {
+    if (n.isParenthesisNode) return coeff(n.content)
+    if (n.isConstantNode) return [Number(n.value), 0, 0]
+    if (n.isSymbolNode && n.name === (spec.variable || 'x')) return [0, 1, 0]
+    if (!n.isOperatorNode) return null
+    const a = coeff(n.args[0])
+    if (!a) return null
+    if (n.args.length === 1) return n.op === '-' ? a.map(x => -x) : null
+    const b = coeff(n.args[1])
+    if (!b) return null
+    if (n.op === '+' || n.op === '-') return a.map((x,i) => x + (n.op === '+' ? b[i] : -b[i]))
+    if (n.op === '^' && n.args[1].isConstantNode && b[0] === 2 && !a[2]) return [a[0]**2,2*a[0]*a[1],a[1]**2]
+    if (n.op === '*' && !a[2] && !b[2]) return [a[0]*b[0], a[0]*b[1]+a[1]*b[0], a[1]*b[1]]
+    if (n.op === '*' && !a[1] && !a[2]) return b.map(x => x*a[0])
+    return null
+  }
+  const [l,r] = parts.map(src => coeff(math.parse(src)))
+  if (!l || !r) return null
+  const [c,b,a] = l.map((x,i) => x-r[i])
+  if (!a || b*b-4*a*c <= 0) return null
+  const vals = valuesOf(answer)
+  if (!vals || vals.some(x => typeof x !== 'number')) return null
+  // A pair of different approximations of the same root isn't a pair of roots.
+  const axis = -b/(2*a)
+  return vals.some(x => x < axis) && vals.some(x => x > axis)
+}
