@@ -1,8 +1,24 @@
 ﻿export function recall(text) {
   const result = [],
     seen = new Set()
-  for (let line of text.split(/\n+|(?<=[.!?])\s+/)) {
+  // Explicit pairs keep punctuation in the front or back of a card.
+  const lines = text
+    .replace(/\r\n?/g, '\n')
+    .replace(/^Q:\s*(.+)\nA:\s*(.+)$/gim, '$1 :: $2')
+    .split(/\n+/)
+    .flatMap((line) => (line.includes('::') ? [line] : line.split(/(?<=[.!?])\s+/)))
+  for (let line of lines) {
     line = line.trim().replace(/^(?:[-*•]|\d+[.)])\s*/, '')
+    const pair = line.match(/^(.{1,500}?)\s*::\s*(.{1,1000})$/)
+    if (pair) {
+      const key = pair[1].trim().toLowerCase()
+      if (key && pair[2].trim() && !seen.has(key)) {
+        seen.add(key)
+        result.push([pair[1].trim(), pair[2].trim()])
+      }
+      if (result.length === 12) break
+      continue
+    }
     if (
       /study guide|answer\s*key|scroll past|all units in|^unit\s*\d|^name\s*:|^page\s*\d|^click here|^directions\b/i.test(
         line,
@@ -43,8 +59,8 @@
       a = words.sort((x, y) => y[0].length - x[0].length)[0][0]
       q = line.replace(new RegExp('\\b' + a + '\\b', 'gi'), '_____')
     }
-    if (!seen.has(q)) {
-      seen.add(q)
+    if (!seen.has(q.toLowerCase())) {
+      seen.add(q.toLowerCase())
       result.push([q, a])
     }
     if (result.length === 12) break

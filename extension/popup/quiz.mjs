@@ -1,3 +1,5 @@
+import { saveMistakes } from './library.mjs'
+import { mistakes } from '../lib/study.mjs'
 import { demoServer } from './demo.mjs'
 import { el, button, rich } from './dom.mjs'
 import { read, update } from './store.mjs'
@@ -119,7 +121,7 @@ export function openQuiz(root, { course, test, coverage, close }) {
         r.finished_at = new Date().toISOString()
         r.history = [
           ...(r.history ?? []),
-          { at: r.finished_at, correct: s.correct, total: s.total, missed: s.missed },
+          { title: test.name, at: r.finished_at, correct: s.correct, total: s.total, missed: s.missed },
         ]
       })
       show()
@@ -194,6 +196,27 @@ export function openQuiz(root, { course, test, coverage, close }) {
             'div',
             { className: 'row' },
             button('Practice what I missed', () => practiceAll(s.missed), 'primary'),
+          )
+        : null,
+      s.missed.length
+        ? button(
+            'Save missed questions to Library',
+            async (e) => {
+              const b = e.currentTarget
+              b.disabled = true
+              try {
+                await saveMistakes(
+                  test.name + ' · review',
+                  mistakes(questions, rec.answers),
+                  key + '@' + rec.finished_at,
+                )
+                b.textContent = 'Saved in Library ✓'
+              } catch {
+                b.disabled = false
+                b.textContent = 'Could not save · Retry'
+              }
+            },
+            'link',
           )
         : null,
       ...(started ? s.missed.map((t) => topicPractice(t, practice[t])) : []),

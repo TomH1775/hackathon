@@ -375,3 +375,237 @@ li + li {
 sup {
   font-size: 0.72em;
 }
+/* Daily review and navigation */
+header {
+  gap: 10px;
+  margin-bottom: 15px;
+}
+header h1 {
+  margin-right: auto;
+}
+#focus {
+  font-variant-numeric: tabular-nums;
+  border: 1px solid #c8d9cc;
+  background: #e9f1e4;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 18px;
+}
+#focus[aria-expanded='true'],
+#focus:hover {
+  background: #d8edcf;
+}
+#clock {
+  font-size: 13px;
+}
+#clock button {
+  padding: 7px 11px;
+}
+#home nav {
+  gap: 2px;
+}
+#home nav button {
+  width: auto;
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 13px;
+}
+.hero {
+  margin-bottom: 10px;
+}
+.hero h2 {
+  max-width: 220px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#goal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 2px 12px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+#goal progress {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#goal strong {
+  color: #236550;
+}
+#goal:hover strong {
+  text-decoration: underline;
+}
+#urgent {
+  width: 100%;
+  text-align: left;
+  background: #ffefcf;
+  border: none;
+  color: #784014;
+  font-size: 14px;
+  margin-bottom: 13px;
+}
+#demo {
+  display: block;
+  margin: 0 auto;
+}
+.history {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.history .row {
+  margin: 0 0 4px;
+}
+.history p {
+  margin: 2px 0;
+}
+.history strong {
+  display: block;
+}
+#plan details {
+  padding: 12px;
+}
+#plan select {
+  margin: 13px 0 8px;
+}
+#plan .estimate {
+  background: var(--paper);
+  padding: 8px 12px;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+#plan .estimate input {
+  padding: 4px 0;
+}
+#stats input {
+  padding: 0;
+}
+.week {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.week div {
+  flex: 1;
+  display: flex;
+  height: 112px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-direction: column;
+}
+.week i {
+  width: 75%;
+  display: block;
+  background: var(--line);
+  border-radius: 5px;
+}
+.week .filled i {
+  background: #49816b;
+}
+.week div:last-child i {
+  background: #95c548;
+}
+.week strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+#decks .row {
+  margin-top: 0;
+}
+#decks .tile b {
+  font-size: 16px;
+}
+#decks .tile:nth-child(3n + 2) b {
+  background: #ffeaca;
+}
+#decks .tile:nth-child(3n + 3) b {
+  background: #e5e2fc;
+}
+#quiz summary {
+  white-space: pre-line;
+}
+#quiz details[open] summary {
+  margin-bottom: 10px;
+}
+.option {
+  width: 100%;
+  text-align: left;
+  margin: 4px 0;
+}
+.feedback {
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.feedback .eyebrow {
+  margin: 0 0 5px;
+  text-transform: uppercase;
+}
+.feedback.wrong .eyebrow {
+  color: #90421d;
+}
+.prompt {
+  white-space: pre-line;
+}
+#quiz > .link:first-child {
+  margin-bottom: 9px;
+}
+#quiz .row .link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#quiz .card textarea {
+  font-weight: 400;
+}
+button:active {
+  transform: translateY(1px);
+}
+
+#urgent {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero p {
+  max-width: 212px;
+}
+.hero button {
+  max-width: 208px;
+}
+#quiz .card {
+  overflow-wrap: anywhere;
+}
+#quiz textarea {
+  min-height: 66px;
+}
+#clock button {
+  flex-shrink: 0;
+}
+#plan summary,
+.option {
+  font-size: 14px;
+}
+#decks .tile span {
+  min-width: 0;
+}
+#quiz .history strong {
+  color: var(--pine);
+}
+#goal span {
+  white-space: nowrap;
+}
